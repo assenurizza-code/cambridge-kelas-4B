@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Challenge Coin Arena — Going Places & Australia</title>
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --bg-dots: #e7dfd3;
+      --card: #ffffff;
+      --line: #e5dec9;
+      --ink: #1f2937;
+      --muted: #64748b;
+      --sun: #ea580c;
+      --sun-soft: #fff7ed;
+      --sky: #0284c7;
+      --sky-soft: #f0f9ff;
+      --sage: #15803d;
+      --sage-soft: #f0fdf4;
+      --berry: #dc2626;
+      --plum: #7c3aed;
+      --plum-soft: #f5f3ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dots) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(31, 41, 55, 0.05);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .compass-badge {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, #fb923c, #0284c7);
+      display: grid; place-items: center; color: #fff; font-size: 1.35rem;
+    }
+    .brand h1 { font-size: 1.4rem; font-weight: 900; }
+    .brand p { color: var(--muted); font-size: 0.86rem; }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button {
+      border: none;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.84rem;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.97); transform: translateY(-1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-plus { background: var(--sage); color: #fff; }
+    .btn-minus { background: #e2e8f0; color: #334155; }
+    .btn-coin { background: var(--sun); color: #fff; }
+    .btn-danger { background: var(--berry); color: #fff; }
+    .btn-primary { background: var(--sky); color: #fff; }
+    .btn-plum { background: var(--plum); color: #fff; }
+
+    .scoreboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    .team-card {
+      position: relative;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(31, 41, 55, 0.04);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .team-card.pulse { transform: translateY(-4px) scale(1.02); border-color: var(--sage); }
+    .team-card.coin-glow { border-color: var(--sun); }
+    .team-card.shake { border-color: var(--berry); animation: cardShake 0.42s ease; }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .fx-float {
+      position: absolute; top: 10px; right: 14px; font-weight: 900; font-size: 1rem;
+      pointer-events: none; padding: 3px 9px; border-radius: 999px;
+      animation: floatUpFade 0.85s ease forwards; z-index: 10;
+    }
+    .fx-plus { background: var(--sage-soft); color: var(--sage); border: 1px solid #86efac; }
+    .fx-minus { background: #fef2f2; color: var(--berry); border: 1px solid #fca5a5; }
+    .fx-coin { background: var(--sun-soft); color: var(--sun); border: 1px solid #fdba74; }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translateY(8px) scale(0.85); }
+      25% { opacity: 1; transform: translateY(-4px) scale(1.08); }
+      100% { opacity: 0; transform: translateY(-34px) scale(0.96); }
+    }
+
+    .team-name {
+      background: transparent; border: none; border-bottom: 2px dashed var(--line);
+      color: var(--ink); font-size: 1.12rem; font-weight: 800; text-align: center;
+      width: 88%; padding-bottom: 3px; margin-bottom: 4px;
+    }
+    .team-size { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .score-display { font-size: 2.4rem; font-weight: 900; color: var(--sky); line-height: 1.05; margin: 4px 0 8px; }
+    .score-display.minus-flash { color: var(--berry); }
+
+    .coin-row {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--sun-soft); border: 1px solid #fed7aa; color: #9a3412;
+      padding: 4px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: 700; margin-bottom: 8px;
+    }
+    .coin-row.pop { animation: coinPop 0.45s cubic-bezier(0.2, 1.1, 0.3, 1.2); }
+
+    @keyframes coinPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22) rotate(-5deg); }
+      100% { transform: scale(1); }
+    }
+
+    .btn-group { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+
+    .arena { display: grid; grid-template-columns: 2.2fr 1fr; gap: 14px; }
+
+    .panel {
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 20px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 8px 24px rgba(31, 41, 55, 0.04);
+    }
+
+    .mode-bar, .sub-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .mode-btn { background: #f1f5f9; color: var(--ink); padding: 8px 13px; border-radius: 999px; font-size: 0.84rem; }
+    .mode-btn.active { background: var(--sky); color: #fff; }
+    .sub-btn { background: #f8fafc; border: 1px solid var(--line); color: var(--ink); padding: 6px 11px; border-radius: 999px; font-size: 0.8rem; }
+    .sub-btn.active { background: var(--sun); color: #fff; border-color: var(--sun); }
+
+    .question-box {
+      background: linear-gradient(160deg, var(--sky-soft) 0%, #ffffff 55%, var(--sun-soft) 100%);
+      border: 2px solid #bae6fd; border-radius: 16px; padding: 20px; min-height: 210px;
+      display: flex; flex-direction: column; justify-content: center; gap: 10px;
+      animation: fadeSlide 0.32s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block; background: #e0f2fe; color: #0369a1;
+      padding: 4px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 800;
+      width: fit-content; text-transform: uppercase;
+    }
+
+    .question-text { font-size: 1.32rem; font-weight: 800; line-height: 1.35; color: #0f172a; }
+    .pic-pair { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 8px; }
+    .pic-chip {
+      background: #fff; border: 2.5px solid #fed7aa; border-radius: 20px;
+      padding: 16px 26px; font-size: 3.1rem; line-height: 1;
+      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.08);
+    }
+    .plus-sign { font-size: 2.2rem; font-weight: 900; color: var(--sky); }
+
+    .rule-strip {
+      background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid var(--sun);
+      padding: 9px 12px; border-radius: 10px; color: #78350f; font-size: 0.86rem; line-height: 1.4;
+    }
+
+    .answer-box {
+      background: var(--sage-soft); border: 1px solid #bbf7d0; border-left: 4px solid var(--sage);
+      padding: 10px 12px; border-radius: 10px; color: #14532d; font-size: 0.94rem; font-weight: 700; display: none;
+    }
+
+    .peek-banner {
+      background: var(--plum-soft); border: 1.5px solid #c4b5fd; color: var(--plum);
+      padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 0.9rem;
+      display: none; text-align: center;
+    }
+
+    .memory-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 6px; }
+    .mem-card {
+      background: #e0f2fe; border: 2px solid #7dd3fc; border-radius: 12px;
+      min-height: 70px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; cursor: pointer; padding: 6px; text-align: center;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .mem-card:hover { transform: translateY(-2px); }
+    .mem-card.revealed { background: #fff; border-color: var(--sun); }
+    .mem-card.peeking { background: var(--plum-soft); border-color: var(--plum); }
+    .mem-card.matched { background: var(--sage-soft); border-color: var(--sage); color: #14532d; }
+    .mem-num { font-size: 1.15rem; font-weight: 900; color: #0369a1; }
+    .mem-emoji { font-size: 1.35rem; }
+    .mem-label { font-size: 0.72rem; font-weight: 800; line-height: 1.15; }
+
+    .timer-display {
+      font-size: 3rem; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums;
+      background: #f8fafc; border-radius: 16px; border: 2px solid var(--line); padding: 8px;
+    }
+    .timer-display.urgent { color: var(--berry); border-color: #fca5a5; background: #fef2f2; animation: pulseTimer 0.6s infinite alternate; }
+    @keyframes pulseTimer { from { transform: scale(1); } to { transform: scale(1.03); } }
+
+    .queue-card {
+      background: var(--plum-soft); border: 1.5px solid #ddd6fe; border-radius: 16px;
+      padding: 13px; text-align: center;
+    }
+    .queue-title { font-size: 1.05rem; font-weight: 900; color: var(--plum); }
+    .queue-desc { font-size: 0.84rem; color: #475569; margin-top: 4px; line-height: 1.38; }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+      padding: 18px; z-index: 60;
+    }
+    .modal.show { display: flex; }
+
+    .modal-card {
+      background: var(--card); border: 2.5px solid var(--sky); border-radius: 22px;
+      max-width: 720px; width: 100%; max-height: 88vh; overflow-y: auto;
+      padding: 24px; display: flex; flex-direction: column; gap: 12px;
+      animation: popIn 0.28s ease;
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+
+    .modal-section {
+      background: #faf6f0; border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px; font-size: 0.9rem; line-height: 1.5;
+    }
+    .modal-section strong { color: var(--sky); display: block; margin-bottom: 4px; }
+
+    @media (max-width: 900px) {
+      .scoreboard, .arena { grid-template-columns: 1fr; }
+      .memory-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="compass-badge">🧭</div>
+      <div>
+        <h1>CHALLENGE COIN ARENA</h1>
+        <p>Cambridge Stage 4 &bull; Going Places &amp; Australia &bull; Zero-Print (3 Teams, 31 Students)</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-plum" onclick="openMechanicsModal()">Mechanics &amp; Flow (Audio)</button>
+      <button class="btn-coin" onclick="openRoundBriefing()">Round Briefing</button>
+      <button class="btn-primary" onclick="speakText(document.getElementById('qText').textContent)">Read Aloud</button>
+      <button class="btn-minus" onclick="resetAll()">Reset All</button>
+    </div>
+  </header>
+
+  <section class="scoreboard" id="scoreboard"></section>
+
+  <section class="arena">
+    <div class="panel">
+      <div class="mode-bar">
+        <button class="mode-btn active" onclick="setMode('error', this)">1.1 Error Hunt</button>
+        <button class="mode-btn" onclick="setMode('picture', this)">1.2 Picture Combine</button>
+        <button class="mode-btn" onclick="setMode('vocab', this)">2.1 Vocab &amp; Logic</button>
+        <button class="mode-btn" onclick="setMode('memory', this)">2.2 Memory Flip</button>
+        <button class="mode-btn" onclick="setMode('whisper', this)">Final Whisper Chain</button>
+      </div>
+
+      <div class="sub-bar" id="subBar">
+        <button class="sub-btn active" onclick="setLevel('all', this)">All Levels</button>
+        <button class="sub-btn" onclick="setLevel('easy', this)">Easy</button>
+        <button class="sub-btn" onclick="setLevel('medium', this)">Medium</button>
+        <button class="sub-btn" onclick="setLevel('hard', this)">Hard</button>
+      </div>
+
+      <div class="question-box" id="questionBox">
+        <span class="badge" id="qBadge">Ready</span>
+        <div class="question-text" id="qText">Click "Mechanics &amp; Flow (Audio)" for the English rules &amp; voice guide, or press Next Challenge!</div>
+        <div class="pic-pair" id="picPair" style="display:none;"></div>
+        <div class="rule-strip" id="ruleStrip">
+          <strong>Rule:</strong> 3 Clue Tokens per team. Rule violation = <strong>-1 Token</strong> (if 0, minor score penalty). <strong>Whisper Chain: NO Clue Tokens allowed.</strong>
+        </div>
+        <div class="answer-box" id="qAnswer"></div>
+      </div>
+
+      <div id="memorySection" style="display:none;">
+        <div class="peek-banner" id="peekBanner"></div>
+        <div class="btn-group" style="justify-content:flex-start; margin-bottom:8px;">
+          <button class="btn-coin" onclick="initMemoryBoard()">Shuffle 24 Cards</button>
+          <button class="btn-minus" onclick="flipUnmatchedBack()">Flip Unmatched Back</button>
+        </div>
+        <div class="memory-grid" id="memoryGrid"></div>
+      </div>
+
+      <div class="btn-group" style="justify-content:flex-start; gap:8px;" id="questionActions">
+        <button class="btn-primary" onclick="nextQuestion()">Next Challenge &rarr;</button>
+        <button class="btn-minus" onclick="toggleAnswer()">Show / Hide Answer</button>
+        <button class="btn-plus" onclick="lockSound()">Lock Answer!</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <div class="badge" style="margin-bottom:6px;">Timer</div>
+        <div class="timer-display" id="timerDisplay">20</div>
+        <div class="btn-group" style="margin-top:8px;">
+          <button class="btn-plus" onclick="startTimer(20)">20s</button>
+          <button class="btn-primary" onclick="startTimer(30)">30s</button>
+          <button class="btn-danger" onclick="stopTimer()">Stop</button>
+          <button class="btn-coin" onclick="playBell()">Bell</button>
+        </div>
+      </div>
+
+      <div class="queue-card">
+        <div class="queue-title">Front-to-Back Queue</div>
+        <div class="queue-desc" id="queueDesc">
+          Front student (#1) answers aloud, then steps to the back of the line. Whispers from behind may hint, never answer for #1.
+        </div>
+        <button class="btn-plum" style="width:100%; margin-top:8px;" onclick="rotateQueueHint()">Next Rotation Cue</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- English Mechanics & Audio Modal -->
+  <div class="modal" id="mechanicsModal">
+    <div class="modal-card">
+      <span class="badge">GAME MECHANICS &amp; FLOW (ENGLISH)</span>
+      <h2 style="font-size:1.45rem; color:var(--sky);">How to Play — 90-Minute Classroom System</h2>
+
+      <div class="modal-section">
+        <strong>1. Opening &amp; First Lock (0–8 min)</strong>
+        Divide 31 students into 3 lines (10, 10, 11). Give each team 3 Clue Tokens. Ask 1 warm-up question; the winner chooses the starting topic (Going Places or Australia).
+      </div>
+
+      <div class="modal-section">
+        <strong>2. Front-to-Back Queue</strong>
+        Each round, the student at the front (#1) answers aloud. Teammates behind may whisper a clue, but must not answer for #1. After answering, #1 steps to the very back so everyone gets a turn.
+      </div>
+
+      <div class="modal-section">
+        <strong>3. Round I &amp; Round II</strong>
+        Round I: 1.1 Error Hunt (fix the sentence) and 1.2 Picture Combine (2 pictures only = 1 English word, Easy/Medium/Hard). Round II: 2.1 Vocab &amp; Logic and 2.2 Memory Pair Flip (find 2 identical cards out of 24).
+      </div>
+
+      <div class="modal-section">
+        <strong>4. Final Whisper Chain (Whiteboard)</strong>
+        Whisper one short sentence to student #1. Pass it down the line. The last student writes it on the whiteboard. Clue Tokens cannot be used here.
+      </div>
+
+      <div class="modal-section">
+        <strong>5. Clue Tokens &amp; 3-Second Peek</strong>
+        Spend 1 Clue Token during Memory Pair Flip to reveal all unmatched cards for 3 seconds; they automatically flip back closed. Breaking rules costs 1 Clue Token.
+      </div>
+
+      <div class="btn-group" style="justify-content:flex-end;">
+        <button class="btn-primary" onclick="speakMechanics()">Speak Mechanics</button>
+        <button class="btn-minus" onclick="stopSpeech()">Stop Voice</button>
+        <button class="btn-plus" onclick="closeModal('mechanicsModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Round Briefing Modal -->
+  <div class="modal" id="briefingModal">
+    <div class="modal-card">
+      <span class="badge">ROUND BRIEFING</span>
+      <h2 id="briefTitle" style="font-size:1.4rem; color:var(--sun);"></h2>
+      <div class="modal-section" id="briefBody"></div>
+      <div class="btn-group" style="justify-content:flex-end;">
+        <button class="btn-primary" onclick="speakText(document.getElementById('briefBody').textContent)">Speak Briefing</button>
+        <button class="btn-minus" onclick="stopSpeech()">Stop Voice</button>
+        <button class="btn-plus" onclick="closeModal('briefingModal')">Start</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const teams = [
+      { name: "Team A", members: 10, score: 0, coins: 3 },
+      { name: "Team B", members: 10, score: 0, coins: 3 },
+      { name: "Team C", members: 11, score: 0, coins: 3 }
+    ];
+
+    const bank = {
+      error: [
+        { level: "easy", q: "Fix the error: 'Last holiday, we goed to the mountain by bus.'", a: "went (past simple of 'go')." },
+        { level: "easy", q: "Fix the error: 'Australia have summer in December.'", a: "has summer (singular subject)." },
+        { level: "easy", q: "Fix the error: 'The train leaves on 7.30 a.m.'", a: "at 7.30 a.m. (clock time uses 'at')." },
+        { level: "easy", q: "Fix the error: 'Koalas is sleeping in the eucalyptus trees.'", a: "are sleeping (plural subject)." },
+        { level: "easy", q: "Fix the error: 'We travelled to the island on boat yesterday.'", a: "by boat ('by' + transport)." },
+        { level: "medium", q: "Fix the error: 'How many luggage are you taking to the airport?'", a: "How much luggage ('luggage' is uncountable)." },
+        { level: "medium", q: "Fix the error: 'She is go to take a train to Bandung tomorrow.'", a: "is going to take ('be + going to + verb')." },
+        { level: "medium", q: "Fix the error: 'There wasn't any passengers waiting at the station.'", a: "weren't (plural subject)." },
+        { level: "medium", q: "Fix the error: 'I has already packed my passport.'", a: "have already packed." },
+        { level: "medium", q: "Fix the error: 'Did you bought your boarding pass?'", a: "Did you buy (base verb after 'did')." },
+        { level: "hard", q: "Fix the error: 'In the story, the emu can flying no more.'", a: "could not fly / can't fly anymore." },
+        { level: "hard", q: "Fix the error: 'They arrived at the harbour in the morning, isn't it?'", a: "didn't they? (past simple tag)." },
+        { level: "hard", q: "Fix the error: 'Sydney is more big than Darwin.'", a: "bigger than." },
+        { level: "hard", q: "Fix the error: 'We didn't saw any kangaroos.'", a: "didn't see." },
+        { level: "hard", q: "Fix the error: 'The ferry crossing take forty minutes.'", a: "takes (singular subject)." }
+      ],
+      picture: [
+        { level: "easy", p1: "☀️", p2: "🕶️", q: "Combine the 2 pictures into ONE English word.", a: "sunglasses" },
+        { level: "easy", p1: "🌧️", p2: "🧥", q: "Combine the 2 pictures into ONE English word.", a: "raincoat" },
+        { level: "easy", p1: "✈️", p2: "🏢", q: "Combine the 2 pictures into ONE English word.", a: "airport" },
+        { level: "easy", p1: "🚂", p2: "🛣️", q: "Combine the 2 pictures into ONE English word.", a: "railway" },
+        { level: "easy", p1: "🏕️", p2: "🔥", q: "Combine the 2 pictures into ONE English word.", a: "campfire" },
+        { level: "medium", p1: "☀️", p2: "🔥", q: "Combine the 2 pictures into ONE English word.", a: "sunburn" },
+        { level: "medium", p1: "🌊", p2: "🐚", q: "Combine the 2 pictures into ONE English word.", a: "seashell" },
+        { level: "medium", p1: "🌅", p2: "⬆️", q: "Combine the 2 pictures into ONE English word.", a: "sunrise" },
+        { level: "medium", p1: "🧳", p2: "💼", q: "Combine the 2 pictures into ONE English word.", a: "suitcase" },
+        { level: "medium", p1: "🎟️", p2: "🛂", q: "Combine the 2 pictures into ONE English phrase.", a: "boarding pass" },
+        { level: "hard", p1: "🌧️", p2: "🌲", q: "Combine the 2 pictures into ONE English word.", a: "rainforest" },
+        { level: "hard", p1: "🧭", p2: "⚓", q: "Combine the 2 pictures into ONE English word.", a: "landmark" },
+        { level: "hard", p1: "☀️", p2: "🧴", q: "Combine the 2 pictures into ONE English word.", a: "sunscreen" },
+        { level: "hard", p1: "🌊", p2: "🍂", q: "Combine the 2 pictures into ONE English word.", a: "waterfall" },
+        { level: "hard", p1: "🚌", p2: "🛑", q: "Combine the 2 pictures into ONE English phrase.", a: "bus stop" }
+      ],
+      vocab: [
+        { level: "easy", q: "Opposite of 'departure' at an airport or station?", a: "arrival." },
+        { level: "easy", q: "Odd one out: 'ferry, compass, helicopter, submarine'", a: "compass (navigation tool, not a vehicle)." },
+        { level: "easy", q: "You show this with your passport before boarding a plane.", a: "boarding pass." },
+        { level: "easy", q: "Name a water vehicle that carries cars across a strait.", a: "ferry." },
+        { level: "medium", q: "Which word fits a storm with lightning: 'blustery, fierce, thundery, cutting'?", a: "thundery." },
+        { level: "medium", q: "Which direction is opposite 'north-west'?", a: "south-east." },
+        { level: "medium", q: "Odd one out: 'rucksack, luggage, baggage, timetable'", a: "timetable (schedule, not bags)." },
+        { level: "medium", q: "Complete the phrase: 'miss the ______' (transport).", a: "train / bus / flight." },
+        { level: "medium", q: "What does 'destination' mean?", a: "the place where someone is going." },
+        { level: "hard", q: "When it is winter in Indonesia, what season is it in Australia?", a: "summer (June–August)." },
+        { level: "hard", q: "In 'Why the Emu Can't Fly', which bird tricked the emu?", a: "brush turkey." },
+        { level: "hard", q: "Name one famous Australian landmark in Sydney.", a: "Sydney Opera House / Harbour Bridge." },
+        { level: "hard", q: "Name two Australian animals that hop or sleep in gum trees.", a: "kangaroo, koala." },
+        { level: "hard", q: "Why do travellers wear sunscreen in December in Australia?", a: "It is summer with strong sun." }
+      ],
+      whisper: [
+        { level: "easy", q: "Whisper Chain: We are going to Sydney by plane.", a: "We are going to Sydney by plane." },
+        { level: "easy", q: "Whisper Chain: Don't forget your passport at home.", a: "Don't forget your passport at home." },
+        { level: "easy", q: "Whisper Chain: The train arrives at platform four.", a: "The train arrives at platform four." },
+        { level: "easy", q: "Whisper Chain: We travel to the beach by bus.", a: "We travel to the beach by bus." },
+        { level: "medium", q: "Whisper Chain: Koalas sleep in tall eucalyptus trees.", a: "Koalas sleep in tall eucalyptus trees." },
+        { level: "medium", q: "Whisper Chain: December is hot in southern Australia.", a: "December is hot in southern Australia." },
+        { level: "medium", q: "Whisper Chain: Pack a torch for the camping trip.", a: "Pack a torch for the camping trip." },
+        { level: "medium", q: "Whisper Chain: We bought tickets at the station.", a: "We bought tickets at the station." },
+        { level: "hard", q: "Whisper Chain: The emu cannot fly in the sky.", a: "The emu cannot fly in the sky." },
+        { level: "hard", q: "Whisper Chain: Look at the compass before you walk.", a: "Look at the compass before you walk." },
+        { level: "hard", q: "Whisper Chain: The ferry crosses the bay at noon.", a: "The ferry crosses the bay at noon." },
+        { level: "hard", q: "Whisper Chain: Travel light with one small rucksack.", a: "Travel light with one small rucksack." }
+      ]
+    };
+
+    const memoryPairs = [
+      { id: "passport", emoji: "🛂", label: "passport" },
+      { id: "suitcase", emoji: "🧳", label: "suitcase" },
+      { id: "train", emoji: "🚆", label: "train" },
+      { id: "ticket", emoji: "🎟️", label: "ticket" },
+      { id: "map", emoji: "🗺️", label: "map" },
+      { id: "compass", emoji: "🧭", label: "compass" },
+      { id: "kangaroo", emoji: "🦘", label: "kangaroo" },
+      { id: "koala", emoji: "🐨", label: "koala" },
+      { id: "emu", emoji: "🐦", label: "emu" },
+      { id: "opera", emoji: "🎭", label: "Sydney Opera House" },
+      { id: "beach", emoji: "🏖️", label: "beach" },
+      { id: "sunscreen", emoji: "🧴", label: "sunscreen" }
+    ];
+
+    const briefings = {
+      error: {
+        title: "Round 1.1 — Error Hunt",
+        body: "Find the mistake in the sentence and fix it aloud. Front student (#1) answers, then steps to the back. Rule violations cost 1 Clue Token."
+      },
+      picture: {
+        title: "Round 1.2 — Picture Combine Vocab",
+        body: "Combine the two pictures only into one English word or phrase. No English words are shown on the prompt."
+      },
+      vocab: {
+        title: "Round 2.1 — Vocab & Logic",
+        body: "Answer riddles, opposites, odd-one-out, and Australia facts. Front student (#1) answers, then rotates to the back."
+      },
+      memory: {
+        title: "Round 2.2 — Memory Pair Flip",
+        body: "Call two numbers (1–24) to match identical cards. Spend 1 Clue Token to reveal all unmatched cards for 3 seconds, then they close automatically."
+      },
+      whisper: {
+        title: "Final Game — Whisper Chain",
+        body: "Whisper one short sentence from #1 to the last student, who writes it on the whiteboard. NO Clue Tokens allowed in this final game."
+      }
+    };
+
+    const queueCues = [
+      "Front student (#1) answers aloud, then steps to the back of the line.",
+      "Whisper squad behind may hint, never answer for #1.",
+      "Team C student #11: keep the line moving cleanly!",
+      "After answering, everyone shifts forward one spot."
+    ];
+
+    let mode = "error";
+    let level = "all";
+    let qPointer = 0;
+    let queuePointer = 0;
+    let timerInterval = null;
+    let timeLeft = 20;
+    let audioCtx = null;
+    let memCards = [];
+    let selectedMem = [];
+    let isPeeking = false;
+    let peekTimer = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.25, type = "sine", delay = 0) {
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = ctx.currentTime + delay;
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.22, t);
+      gain.gain.exponentialRampToValueAtTime(0.01, t + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + duration);
+    }
+
+    function playBell() { playTone(880, 0.35, "sine", 0); playTone(660, 0.35, "sine", 0.12); }
+    function playCheer() { playTone(523.25, 0.14, "triangle", 0); playTone(659.25, 0.14, "triangle", 0.1); playTone(783.99, 0.28, "triangle", 0.2); }
+    function playBuzz() { playTone(170, 0.22, "sawtooth", 0); playTone(140, 0.25, "sawtooth", 0.16); }
+    function lockSound() { playTone(784, 0.12, "triangle", 0); playTone(1046.5, 0.22, "triangle", 0.1); }
+
+    function speakText(text) {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-GB";
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      } else {
+        playBell();
+      }
+    }
+
+    function speakMechanics() {
+      const sections = Array.from(document.querySelectorAll("#mechanicsModal .modal-section"))
+        .map(el => el.textContent.trim()).join(". ");
+      speakText(sections);
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function renderScoreboard(fx = null) {
+      const board = document.getElementById("scoreboard");
+      board.innerHTML = "";
+      teams.forEach((t, idx) => {
+        const hit = fx && fx.idx === idx;
+        const card = document.createElement("div");
+        card.className = [
+          "team-card",
+          hit && fx.type === "plus" ? "pulse" : "",
+          hit && fx.type === "coin" ? "coin-glow" : "",
+          hit && fx.type === "minus" ? "shake" : ""
+        ].filter(Boolean).join(" ");
+
+        card.innerHTML = `
+          <input class="team-name" value="${t.name}" onchange="teams[${idx}].name = this.value" />
+          <div class="team-size">${t.members} students &bull; Front-to-Back Line</div>
+          <div class="score-display ${hit && fx.type === "minus" ? "minus-flash" : ""}">${t.score}</div>
+          <div class="coin-row ${hit && fx.type === "coin" ? "pop" : ""}">🪙 Clue Tokens: ${t.coins}</div>
+          <div class="btn-group">
+            <button class="btn-plus" onclick="changeScore(${idx}, 10)">+10</button>
+            <button class="btn-minus" onclick="changeScore(${idx}, -5)">-5</button>
+            <button class="btn-coin" onclick="useToken(${idx})">Use Token</button>
+            <button class="btn-plum" onclick="usePeekToken(${idx})" ${t.coins <= 0 || isPeeking ? "disabled" : ""}>3s Peek</button>
+            <button class="btn-minus" onclick="addToken(${idx})">+Token</button>
+          </div>
+        `;
+
+        if (hit && fx.label) {
+          const badge = document.createElement("div");
+          badge.className = `fx-float fx-${fx.type}`;
+          badge.textContent = fx.label;
+          card.appendChild(badge);
+        }
+        board.appendChild(card);
+      });
+    }
+
+    function changeScore(idx, delta) {
+      teams[idx].score = Math.max(0, teams[idx].score + delta);
+      if (delta > 0) { playCheer(); renderScoreboard({ idx, type: "plus", label: `+${delta}` }); }
+      else { playBuzz(); renderScoreboard({ idx, type: "minus", label: `${delta}` }); }
+    }
+
+    function useToken(idx) {
+      if (mode === "whisper") { playBuzz(); return; }
+      if (teams[idx].coins > 0) {
+        teams[idx].coins -= 1;
+        playBell();
+        renderScoreboard({ idx, type: "coin", label: "-1 🪙" });
+      }
+    }
+
+    function usePeekToken(idx) {
+      if (mode === "whisper" || isPeeking || teams[idx].coins <= 0) { playBuzz(); return; }
+      teams[idx].coins -= 1;
+      isPeeking = true;
+      selectedMem = [];
+      playBell();
+      renderScoreboard({ idx, type: "coin", label: "3s Peek -1 🪙" });
+
+      if (mode !== "memory") {
+        mode = "memory";
+        document.querySelectorAll(".mode-btn").forEach((b, i) => b.classList.toggle("active", i === 3));
+        document.getElementById("memorySection").style.display = "block";
+        document.getElementById("questionActions").style.display = "none";
+        document.getElementById("subBar").style.display = "none";
+        if (!memCards.length) initMemoryBoard();
+      }
+
+      let left = 3;
+      const banner = document.getElementById("peekBanner");
+      banner.style.display = "block";
+      banner.textContent = `${teams[idx].name} used 1 Clue Token — All cards open for ${left}s!`;
+      renderMemoryBoard();
+
+      clearInterval(peekTimer);
+      peekTimer = setInterval(() => {
+        left -= 1;
+        if (left > 0) {
+          banner.textContent = `${teams[idx].name} used 1 Clue Token — All cards open for ${left}s!`;
+        } else {
+          clearInterval(peekTimer);
+          isPeeking = false;
+          banner.style.display = "none";
+          memCards.forEach(c => { if (!c.matched) c.open = false; });
+          renderMemoryBoard();
+          renderScoreboard();
+        }
+      }, 1000);
+    }
+
+    function addToken(idx) {
+      if (teams[idx].coins < 5) {
+        teams[idx].coins += 1;
+        playCheer();
+        renderScoreboard({ idx, type: "coin", label: "+1 🪙" });
+      }
+    }
+
+    function setMode(nextMode, btn) {
+      mode = nextMode;
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const isMem = mode === "memory";
+      document.getElementById("memorySection").style.display = isMem ? "block" : "none";
+      document.getElementById("questionActions").style.display = isMem ? "none" : "flex";
+      document.getElementById("subBar").style.display = isMem ? "none" : "flex";
+
+      if (isMem) {
+        document.getElementById("qBadge").textContent = "ROUND 2.2 • MEMORY PAIR FLIP";
+        document.getElementById("qText").textContent = "Pick two numbers (1–24) to match identical cards!";
+        document.getElementById("picPair").style.display = "none";
+        document.getElementById("qAnswer").style.display = "none";
+        if (!memCards.length) initMemoryBoard();
+      } else {
+        nextQuestion();
+      }
+      openRoundBriefing();
+    }
+
+    function setLevel(nextLevel, btn) {
+      level = nextLevel;
+      document.querySelectorAll(".sub-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      const list = bank[mode] || bank.error;
+      const pool = level === "all" ? list : list.filter(x => x.level === level);
+      const item = (pool.length ? pool : list)[qPointer % (pool.length ? pool.length : list.length)];
+      qPointer++;
+
+      const box = document.getElementById("questionBox");
+      box.style.animation = "none"; void box.offsetWidth; box.style.animation = "fadeSlide 0.32s ease";
+
+      document.getElementById("qBadge").textContent = `${mode.toUpperCase()} • ${item.level.toUpperCase()}`;
+      document.getElementById("qText").textContent = item.q;
+
+      const pair = document.getElementById("picPair");
+      if (mode === "picture") {
+        pair.style.display = "flex";
+        pair.innerHTML = `<div class="pic-chip">${item.p1}</div><div class="plus-sign">+</div><div class="pic-chip">${item.p2}</div>`;
+      } else {
+        pair.style.display = "none";
+      }
+
+      const rule = document.getElementById("ruleStrip");
+      rule.innerHTML = mode === "whisper"
+        ? "<strong>Final Rule:</strong> Whisper from #1 to the last student, then write on the whiteboard. <strong>NO Clue Tokens allowed.</strong>"
+        : "<strong>Rule:</strong> Front student (#1) answers, then steps to the back. Rule violation = <strong>-1 Clue Token</strong>.";
+
+      const ans = document.getElementById("qAnswer");
+      ans.textContent = `Answer: ${item.a}`;
+      ans.style.display = "none";
+    }
+
+    function toggleAnswer() {
+      const ans = document.getElementById("qAnswer");
+      ans.style.display = ans.style.display === "block" ? "none" : "block";
+    }
+
+    function initMemoryBoard() {
+      clearInterval(peekTimer);
+      isPeeking = false;
+      document.getElementById("peekBanner").style.display = "none";
+      const deck = [...memoryPairs, ...memoryPairs]
+        .map((card, i) => ({ ...card, uid: i, open: false, matched: false }))
+        .sort(() => Math.random() - 0.5);
+      memCards = deck;
+      selectedMem = [];
+      renderMemoryBoard();
+      renderScoreboard();
+    }
+
+    function renderMemoryBoard() {
+      const grid = document.getElementById("memoryGrid");
+      grid.innerHTML = "";
+      memCards.forEach((c, idx) => {
+        const showFace = c.matched || c.open || isPeeking;
+        const cls = c.matched ? "matched" : isPeeking ? "peeking" : c.open ? "revealed" : "";
+        const el = document.createElement("div");
+        el.className = `mem-card ${cls}`;
+        el.onclick = () => handleMemoryClick(idx);
+        if (showFace) {
+          el.innerHTML = `<div class="mem-emoji">${c.emoji}</div><div class="mem-label">${c.label}</div>`;
+        } else {
+          el.innerHTML = `<div class="mem-num">${idx + 1}</div>`;
+        }
+        grid.appendChild(el);
+      });
+    }
+
+    function handleMemoryClick(idx) {
+      if (isPeeking) return;
+      const card = memCards[idx];
+      if (card.matched || card.open || selectedMem.length === 2) return;
+      card.open = true;
+      playTone(620, 0.1, "sine", 0);
+      selectedMem.push(idx);
+      renderMemoryBoard();
+
+      if (selectedMem.length === 2) {
+        const [a, b] = selectedMem;
+        if (memCards[a].id === memCards[b].id) {
+          memCards[a].matched = true;
+          memCards[b].matched = true;
+          selectedMem = [];
+          playCheer();
+          renderMemoryBoard();
+        } else {
+          playBuzz();
+        }
+      }
+    }
+
+    function flipUnmatchedBack() {
+      if (isPeeking) return;
+      memCards.forEach(c => { if (!c.matched) c.open = false; });
+      selectedMem = [];
+      renderMemoryBoard();
+    }
+
+    function startTimer(sec) {
+      stopTimer();
+      timeLeft = sec;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft > 0 && timeLeft <= 5) playTone(720, 0.08, "sine", 0);
+        if (timeLeft <= 0) { stopTimer(); playBell(); }
+      }, 1000);
+    }
+
+    function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+
+    function updateTimerUI() {
+      const el = document.getElementById("timerDisplay");
+      el.textContent = timeLeft;
+      el.classList.toggle("urgent", timeLeft <= 5 && timeLeft > 0);
+    }
+
+    function rotateQueueHint() {
+      queuePointer++;
+      playTone(587.33, 0.14, "sine", 0);
+      document.getElementById("queueDesc").textContent = queueCues[queuePointer % queueCues.length];
+    }
+
+    function openMechanicsModal() { document.getElementById("mechanicsModal").classList.add("show"); }
+    function openRoundBriefing() {
+      const b = briefings[mode] || briefings.error;
+      document.getElementById("briefTitle").textContent = b.title;
+      document.getElementById("briefBody").textContent = b.body;
+      document.getElementById("briefingModal").classList.add("show");
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("show"); stopSpeech(); }
+
+    function resetAll() {
+      teams.forEach(t => { t.score = 0; t.coins = 3; });
+      qPointer = 0; queuePointer = 0; stopTimer(); timeLeft = 20;
+      updateTimerUI(); renderScoreboard(); initMemoryBoard();
+    }
+
+    renderScoreboard();
+  </script>
+</body>
+</html>
